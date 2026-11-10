@@ -1,5 +1,11 @@
 # sec-learn ラボ全体のオーケストレーション。
-# 全サービスを共有ネットワーク labnet に載せ、攻撃箱から各やられ箱へホスト名で到達させる。
+# 全サービスを共有ネットワーク labnet に載せ、攻撃箱から各やられ箱へ到達させる。
+#
+# 名前解決: サービス名(例 box1-web)に加え、リアリティ用に <name>.local のエイリアスも付与する。
+#   → 攻撃箱から  http://box1-web.local/  のように解決できる（Docker 組み込み DNS）。
+#   ※ .local は本来 mDNS 用の予約 TLD。各箱はスリム Debian で avahi/nss-mdns を入れていないため、
+#     .local は組み込み DNS へ流れて素直に解決される（箱に avahi を入れないこと）。
+#     ホストからは .local は引けないので、ブラウザ操作は localhost:8080 を使う。
 #
 # ⚠️ 意図的に脆弱な箱を含む。インターネットに公開しないこと。
 name: sec-learn-lab
@@ -14,7 +20,10 @@ services:
     build: ./attacker
     container_name: lab-attacker
     hostname: attacker
-    networks: [labnet]
+    networks:
+      labnet:
+        aliases:
+          - attacker.local
     tty: true
     stdin_open: true
     # ポート公開なし。`make attack` でコンテナに入って使う。
@@ -24,15 +33,17 @@ services:
     build: ./boxes/box1-classic-web
     container_name: lab-box1-web
     hostname: box1-web
-    networks: [labnet]
+    networks:
+      labnet:
+        aliases:
+          - box1-web.local
     ports:
       - "8080:80"   # ブラウザから http://localhost:8080
 
   # ── box2: Log4Shell (CVE-2021-44228) ────────────────────
-  # TODO(box2): vulhub の CVE-2021-44228 環境を boxes/box2-log4shell/ へ vendoring 後、
-  #   ここに service を定義して networks: [labnet] に接続する。
-  #   （include: ./boxes/box2-log4shell/docker-compose.yml でも可。要ネットワーク統合）
+  # TODO(box2): vulhub の CVE-2021-44228 を boxes/box2-log4shell/ へ vendoring 後、service を定義し、
+  #   networks.labnet.aliases に box2-log4shell.local を付与して labnet に接続する。
 
   # ── box3: React2Shell (CVE-2025-55182 / Next.js 15.5.6) ──
-  # TODO(box3): vulhub の react/CVE-2025-55182 を boxes/box3-react2shell/ へ vendoring 後、
-  #   service を定義（ports: "3000:3000" でブラウザ確認可）して labnet に接続する。
+  # TODO(box3): vulhub の react/CVE-2025-55182 を boxes/box3-react2shell/ へ vendoring 後、service を定義し、
+  #   aliases に box3-react2shell.local を付与（ports: "3000:3000" でブラウザ確認可）して labnet に接続する。

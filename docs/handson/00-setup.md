@@ -15,5 +15,5 @@ git clone --depth 1 https://github.com/danielmiessler/SecLists.git ~/SecLists
 
 ## メモ
 - box1: ブラウザで `http://localhost:8080`
-- 攻撃箱から各箱へはホスト名（`box1-web` 等）で到達
+- 攻撃箱から各箱へは `box1-web.local` 等（.local エイリアス。短い `box1-web` も可）で到達
 - リバースシェルは先に攻撃箱で `nc -lvnp 4444` を起動してから発火

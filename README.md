@@ -34,7 +34,7 @@ make down      # 停止・片付け
 ```
 
 - box1 はブラウザから `http://localhost:8080`
-- 攻撃箱から各箱へはホスト名（`box1-web` など）で到達できる
+- 攻撃箱から各箱へは `box1-web.local` など（.local エイリアス。短い `box1-web` も可）で到達できる
 - リバースシェルの戻り先は攻撃箱（例 `attacker:4444`）。先に攻撃箱で `nc -lvnp 4444` を起動してから発火する
 
 - 辞書は SecLists を使用（攻撃箱に git 同梱）。make attack 後に: git clone --depth 1 https://github.com/danielmiessler/SecLists.git ~/SecLists （当日ネット前提）
