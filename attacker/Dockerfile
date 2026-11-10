@@ -3,7 +3,7 @@
 FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
-# hydra / ncat(nc) / curl / python3 などを導入
+# hydra / ncat(nc) / curl / python3 / git などを導入
 RUN apt-get update && apt-get install -y --no-install-recommends \
       hydra \
       ncat \
@@ -27,7 +27,7 @@ RUN curl -fsSL -o /tmp/gobuster.tar.gz \
     && gobuster version || true
 
 WORKDIR /root
-# 辞書と PoC をコンテナに同梱
+# PoC を同梱。辞書(SecLists)は当日コンテナ内で git clone する（docs/handson/00 参照）。
 COPY wordlists/ /root/wordlists/
 COPY exploits/  /root/exploits/
 

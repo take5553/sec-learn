@@ -1,4 +1,4 @@
-<?php /* box1: 一見ただの1枚ペラ。列挙(gobuster)すると /admin-login などが見つかる。 */ ?>
+<?php /* box1: 一見ただの1枚ペラ。列挙(gobuster)すると /admin_login などが見つかる。 */ ?>
 <!doctype html>
 <html lang="ja">
   <head>

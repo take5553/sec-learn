@@ -29,7 +29,7 @@
 ```bash
 make setup     # イメージをビルド/取得（初回）
 make up        # 全箱 + 攻撃箱を起動
-make attack    # 攻撃箱に入る（gobuster/hydra/nc/curl と PoC/辞書が揃っている）
+make attack    # 攻撃箱に入る（gobuster/hydra/nc/curl/git と PoC を同梱。辞書は SecLists を clone）
 make down      # 停止・片付け
 ```
 
@@ -37,6 +37,7 @@ make down      # 停止・片付け
 - 攻撃箱から各箱へはホスト名（`box1-web` など）で到達できる
 - リバースシェルの戻り先は攻撃箱（例 `attacker:4444`）。先に攻撃箱で `nc -lvnp 4444` を起動してから発火する
 
+- 辞書は SecLists を使用（攻撃箱に git 同梱）。make attack 後に: git clone --depth 1 https://github.com/danielmiessler/SecLists.git ~/SecLists （当日ネット前提）
 ハンズオン手順は [`docs/handson/`](docs/handson/) を参照。
 
 ## 構成

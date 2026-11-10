@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <body>
     <h1>Admin Login</h1>
     <?php if ($error): ?><p style="color:red"><?= htmlspecialchars($error) ?></p><?php endif; ?>
-    <form method="post" action="/admin-login/">
+    <form method="post" action="/admin_login/">
       <p><label>Username <input name="username"></label></p>
       <p><label>Password <input type="password" name="password"></label></p>
       <button type="submit">Login</button>
