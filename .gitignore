@@ -1,0 +1,30 @@
+# secrets / env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+secrets/
+
+# attack output / loot
+loot/
+*.ngrok.log
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# node (box3 / 作業用)
+node_modules/
+
+# logs / temp
+*.log
+tmp-scripts/
