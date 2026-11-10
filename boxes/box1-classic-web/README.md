@@ -4,16 +4,29 @@
 
 ## 攻撃チェーン（案A・LFI なし）
 1. `gobuster` でルートを列挙 → `/admin-login` を発見。
-2. `hydra` で `/admin-login` をブルートフォース（辞書に当たるパスワードを同梱しておく）。
-3. ログイン後のアップロード機能を発見。
-4. `/admin` 配下を再度 `gobuster` → `/admin/uploads`（`Options +Indexes` で一覧が見える）。
-5. リバースシェルの `shell.php` をアップロード。
-6. ブラウザで `http://localhost:8080/admin/uploads/shell.php` に直接アクセス → 実行され、
-   攻撃箱（`attacker:4444`）へリバースシェル。
+2. `hydra` で `/admin-login/` をブルートフォース（`admin:summer2024`）。
+3. ログイン後のアップロード機能（`/admin/`）を発見。
+4. `/admin/` 配下を再度 `gobuster` → `/admin/uploads/`（`Options +Indexes` で一覧が見える・未認証で閲覧可）。
+5. リバースシェルの `php-reverse-shell.php` をアップロード。
+6. ブラウザで `http://localhost:8080/admin/uploads/php-reverse-shell.php` に直接アクセス → 実行され、
+   攻撃箱（`attacker:4444`）へ **www-data** のリバースシェル。
 
-## 実装 TODO
-- [ ] トップ / `/admin-login` / アップロード / `/admin/uploads` を `src/` に実装
-- [ ] 弱い資格情報の seed（辞書 `attacker/wordlists/passwords.txt` と整合）
-- [ ] uploads ディレクトリで PHP が実行される設定（案A）
-- [ ] `.gitleaksignore` に意図的な弱い資格情報を明示
-- [ ] 手順書 `docs/handson/01-box1-...md` と突き合わせて再現確認
+詳細手順は `docs/handson/01-box1-gobuster-hydra-upload.md`。
+
+## 構成
+- `src/index.php` — トップ（1 枚ペラ）
+- `src/admin-login/index.php` — ログイン（hydra 対象、失敗時 `Invalid credentials`）
+- `src/admin/index.php` — ダッシュボード＋アップロードフォーム（認証必須）
+- `src/admin/upload.php` — アップロード処理（**未検証・元ファイル名保存**）
+- `src/admin/uploads/` — 保存先（**未認証で閲覧可・一覧露出・PHP 実行可**）
+- `src/inc/auth.php` — 認証と**意図的な弱資格情報**（gitleaks は `.gitleaks.toml` で除外）
+- `apache-lab.conf` — uploads の `Options +Indexes`
+
+## 既知の意図的脆弱性（教材ポイント）
+- 弱い資格情報（ブルートフォース可能）
+- 無制限ファイルアップロード（拡張子/内容の検証なし）
+- アップロード先での PHP 実行 ＆ ディレクトリ一覧露出
+
+## 残 TODO
+- [ ] `make up` 後に手順どおり再現するか手元ホストで通し確認
+- [ ] 必要なら `robots.txt` 等のデコイを足して列挙を“それっぽく”する

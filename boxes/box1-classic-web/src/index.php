@@ -1,17 +1,13 @@
-<?php
-// TODO: box1 の本体を実装する。
-// 現状はトップページのプレースホルダのみ。
-// 実装予定:
-//   - "/"            : 一見ただの 1 枚ペラ
-//   - "/admin-login" : ログインフォーム（弱い資格情報。hydra のブルートフォース対象）
-//   - ログイン後       : ファイルアップロード機能
-//   - "/admin/uploads": アップロード先（Options +Indexes で一覧が見える）
-?>
+<?php /* box1: 一見ただの1枚ペラ。列挙(gobuster)すると /admin-login などが見つかる。 */ ?>
 <!doctype html>
 <html lang="ja">
-  <head><meta charset="utf-8"><title>Welcome</title></head>
+  <head>
+    <meta charset="utf-8">
+    <title>Acme Corp</title>
+    <style>body{font-family:sans-serif;max-width:640px;margin:4rem auto;padding:0 1rem;color:#222}</style>
+  </head>
   <body>
-    <h1>It works.</h1>
-    <!-- TODO: scaffold placeholder。攻撃チェーンは docs/handson/01 を参照 -->
+    <h1>Acme Corp</h1>
+    <p>当サイトは現在準備中です。お問い合わせは後日。</p>
   </body>
 </html>
