@@ -1,14 +1,39 @@
 # box1: 意図的に脆弱な古典 Web（Apache + PHP）。
 # 攻撃チェーン: gobuster で /admin_login 発見 → hydra でブルートフォース →
 #   ログイン後のアップロード機能 → /admin/uploads に shell.php を設置 →
-#   ブラウザで直接アクセスして実行 → 攻撃箱へリバースシェル（案A・直実行型）。
+#   直接アクセスで www-data シェル（案A）→ ソースの旧パスワード使い回しで SSH 権限昇格。
 FROM php:8.2-apache
+
+# シェル安定化(python pty)用の python3、権限昇格シナリオ用の SSH サーバ/sudo、
+# 侵入後の操作感のための procps(ps/top) を導入。
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      openssh-server \
+      python3 \
+      sudo \
+      procps \
+      iproute2 \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /run/sshd \
+    && ssh-keygen -A
+
+# 管理者ユーザー webadmin。SSH パスワードは inc/auth.php のコメントにある旧パスワードの“使い回し”。
+# sudo は全コマンド(NOPASSWD) → SSH ログイン＝実質制圧。
+RUN useradd -m -s /bin/bash webadmin \
+    && echo 'webadmin:SuperComplexedPassword1234!!!!' | chpasswd \
+    && usermod -aG sudo webadmin \
+    && printf 'webadmin ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/webadmin \
+    && chmod 440 /etc/sudoers.d/webadmin
+
+# パスワード認証を許可（デモ用。root の直接ログインは不可）
+RUN printf 'PasswordAuthentication yes\nPermitRootLogin no\n' > /etc/ssh/sshd_config.d/lab.conf
 
 COPY src/ /var/www/html/
 COPY apache-lab.conf /etc/apache2/conf-enabled/lab.conf
-
-# アップロード先を用意し www-data が書き込めるようにする
-RUN mkdir -p /var/www/html/admin/uploads \
+COPY lab-entrypoint.sh /usr/local/bin/lab-entrypoint.sh
+RUN chmod +x /usr/local/bin/lab-entrypoint.sh \
+    && mkdir -p /var/www/html/admin/uploads \
     && chown -R www-data:www-data /var/www/html/admin/uploads
 
-EXPOSE 80
+EXPOSE 80 22
+# sshd を起動してから apache を前面で走らせる
+CMD ["lab-entrypoint.sh"]

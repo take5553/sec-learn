@@ -1,35 +1,39 @@
-# 攻撃箱: gobuster / hydra / nc / curl / python3 を備えた軽量 Debian ベース。
-# フル Kali は重いので、ハンズオンに必要なツールだけを入れる方針。
-FROM debian:bookworm-slim
+# 攻撃箱: Kali ベース。ハンズオンに必要なツールを入れ、既定ユーザーを kali にする（プロンプト kali@attacker）。
+# Kali リポジトリに gobuster / hydra があるので個別導入でよい（フル Kali メタパッケージは入れない）。
+FROM kalilinux/kali-rolling
 
 ENV DEBIAN_FRONTEND=noninteractive
-# hydra / ncat(nc) / curl / python3 / git などを導入
 RUN apt-get update && apt-get install -y --no-install-recommends \
+      gobuster \
       hydra \
       ncat \
+      netcat-traditional \
       curl \
       ca-certificates \
       python3 \
-      python3-pip \
-      git \
-      less \
       iproute2 \
+      iputils-ping \
       dnsutils \
+      procps \
+      tmux \
+      openssh-client \
+      sudo \
+      less \
     && rm -rf /var/lib/apt/lists/*
 
-# gobuster は Debian 標準リポジトリに無いため公式リリースバイナリを導入する。
-# TODO: バージョンを確定し、必要なら checksum 検証を追加する。
-ARG GOBUSTER_VERSION=3.6.0
-RUN curl -fsSL -o /tmp/gobuster.tar.gz \
-      "https://github.com/OJ/gobuster/releases/download/v${GOBUSTER_VERSION}/gobuster_Linux_x86_64.tar.gz" \
-    && tar -xzf /tmp/gobuster.tar.gz -C /usr/local/bin gobuster \
-    && rm -f /tmp/gobuster.tar.gz \
-    && gobuster version || true
+# 既定ユーザー kali（パスワード kali、sudo は NOPASSWD）。プロンプトは kali@attacker。
+RUN useradd -m -s /bin/bash kali \
+    && echo 'kali:kali' | chpasswd \
+    && usermod -aG sudo kali \
+    && printf 'kali ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/kali \
+    && chmod 440 /etc/sudoers.d/kali
 
-WORKDIR /root
-# PoC を同梱。辞書(SecLists)は当日コンテナ内で git clone する（docs/handson/00 参照）。
-COPY wordlists/ /root/wordlists/
-COPY exploits/  /root/exploits/
+# PoC を同梱。辞書(SecLists)は手順書どおり必要分だけ curl で取得する（docs/handson/01）。
+COPY exploits/ /home/kali/exploits/
+RUN chown -R kali:kali /home/kali
 
-# 常駐させておき、`docker compose exec attacker bash` で入る
+USER kali
+WORKDIR /home/kali
+
+# 常駐。`make attack` で入る（kali@attacker）。
 CMD ["sleep", "infinity"]

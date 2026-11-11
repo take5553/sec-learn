@@ -27,7 +27,7 @@ ps: ## 稼働状況
 	$(COMPOSE) ps
 
 attack: ## 攻撃箱に入る
-	$(COMPOSE) exec attacker bash
+	$(COMPOSE) exec -u kali -w /home/kali attacker bash
 
 build: ## 再ビルド
 	$(COMPOSE) build
