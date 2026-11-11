@@ -1,20 +1,20 @@
 # sec-learn — セキュリティ勉強会ハンズオンラボ
 
-`docker compose` で **やられ箱 × 3** と **攻撃箱 × 1** を 1 つの Docker ネットワークに立ち上げ、
+`docker compose` で **やられ箱 × 3** と **攻撃箱(Kali) × 1** を 1 つの Docker ネットワークに立ち上げ、
 攻撃箱から各やられ箱を攻撃して体験するための教材リポジトリ。
 
 > ⚠️ **安全上の注意（必読）**
 > 本リポジトリの箱は *意図的に脆弱* に作られています（**CVE-2021-44228 / CVE-2025-55182** を含む。
 > 後者は実際に悪用が観測され CISA KEV に登録済み）。
 > - **インターネットに公開しない。** 隔離された手元環境でのみ起動すること。
-> - 公開ポートはハンズオンに必要な最小限（box1: `8080` など）に留める。
+> - 公開ポートはハンズオンに必要な最小限（box1: `8080`）に留める。
 > - 攻撃対象は本リポジトリの箱のみ。許可のない対象への攻撃は行わない。
 
 ## 扱うテーマ（3 箱）
 
 | 箱 | テーマ | 技術要素 |
 |---|---|---|
-| `box1-classic-web` | 古典 Web（LAMP） | gobuster 列挙 → hydra ブルートフォース → ファイルアップロード → リバースシェル |
+| `box1-classic-web` | 古典 Web（LAMP）＋権限昇格 | gobuster → hydra → アップロード → リバースシェル(www-data) → SSH 使い回しで root |
 | `box2-log4shell`   | Log4Shell (CVE-2021-44228) | JNDI インジェクション → RCE → リバースシェル |
 | `box3-react2shell` | React2Shell (CVE-2025-55182) | React Server Components のデシリアライズ（プロトタイプ汚染）→ RCE |
 
@@ -22,20 +22,21 @@
 
 - Docker / Docker Compose v2
 - メモリ **8GB 以上推奨**（box2 の Java 環境が重め）
-- 当日ネットに繋がない運用なら、イメージは事前に `make setup` でビルド/取得しておく
+- 攻撃箱は **Kali ベース**のため**初回ビルドは時間がかかる**。当日ネットに繋がないなら事前に `make setup`。
 
 ## クイックスタート
 
 ```bash
-make setup     # イメージをビルド/取得（初回）
+make setup     # イメージをビルド/取得（初回。Kali 攻撃箱は時間がかかる）
 make up        # 全箱 + 攻撃箱を起動
-make attack    # 攻撃箱に入る（gobuster/hydra/nc/curl と PoC/辞書が揃っている）
+make attack    # 攻撃箱に入る（kali@attacker。gobuster/hydra/nc/tmux/ps 等 + PoC 同梱）
 make down      # 停止・片付け
 ```
 
 - box1 はブラウザから `http://localhost:8080`
-- 攻撃箱から各箱へはホスト名（`box1-web` など）で到達できる
-- リバースシェルの戻り先は攻撃箱（例 `attacker:4444`）。先に攻撃箱で `nc -lvnp 4444` を起動してから発火する
+- 攻撃箱から各箱へは `box1-web.local` など（.local エイリアス。短い `box1-web` も可）で到達
+- 辞書は SecLists を**必要分だけ curl**（`docs/handson/00` 参照。当日ネット前提）
+- リバースシェルの戻り先は攻撃箱（`attacker:4444`）。先に `nc -lvnp 4444` を起動してから発火
 
 ハンズオン手順は [`docs/handson/`](docs/handson/) を参照。
 
@@ -43,11 +44,11 @@ make down      # 停止・片付け
 
 ```
 sec-learn/
-├── compose.yaml              # 全体統合（attacker + box1〜3 を共有ネットワーク labnet に）
+├── compose.yaml              # 共有ネットワーク labnet（<name>.local エイリアス付き）
 ├── Makefile                  # up / down / logs / attack / lint / test …
-├── attacker/                 # 攻撃箱（Dockerfile + wordlists/ + exploits/）
+├── attacker/                 # 攻撃箱(Kali) Dockerfile + exploits/
 ├── boxes/
-│   ├── box1-classic-web/     # 自作 LAMP（gobuster→hydra→upload→rev shell）
+│   ├── box1-classic-web/     # 自作 LAMP（web→www-data→SSHでroot）
 │   ├── box2-log4shell/       # vulhub CVE-2021-44228 を vendoring
 │   └── box3-react2shell/     # vulhub CVE-2025-55182 を vendoring
 └── docs/
@@ -57,5 +58,4 @@ sec-learn/
 
 ## ステータス
 
-**scaffold 済み。** 各箱の中身（box1 アプリ・vulhub の取り込み・PoC・辞書・手順書）は構築中。
-各ディレクトリの `README.md` と `TODO:` を参照。
+**box1 実装済み（SSH 権限昇格まで）。** box2 / box3 は vulhub の vendoring を予定。各 README / `TODO:` 参照。

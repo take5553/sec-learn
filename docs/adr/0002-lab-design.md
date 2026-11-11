@@ -21,3 +21,12 @@ docker compose で「やられ箱 + 攻撃箱」を 1 ネットワークに立�
 - 「古典的な手作業の kill chain（box1）→ 有名 CVE の一撃 RCE（box2=2021, box3=2025）」という
   対比のあるストーリーになる。
 - 意図的に脆弱なため、外部公開しない運用を安全ルールとして全体に明記する。
+
+## 追補（2026-11-11・初回プレイテスト反映）
+- 攻撃箱を Debian → **Kali ベース**に変更。既定ユーザー `kali`（プロンプト `kali@attacker`）、
+  `gobuster`/`hydra` は Kali 標準リポジトリから導入。`procps`(ps/top)・`tmux` も同梱。
+- 辞書は SecLists の**フル clone をやめ、必要ファイルだけ curl**（`common.txt` / `rockyou-75.txt`）。
+- box1 の正解パスワードを `funfun` → **`felicidad`**（rockyou-75 の約2000番目。体感的な所要時間を調整）。
+- box1 に **SSH 権限昇格シナリオ**を追加：`webadmin`（SSH パスワードログイン・全 sudo NOPASSWD）、
+  `inc/auth.php` のコメントに残した“旧パスワードの使い回し”を足がかりに root 奪取。
+- box1 に `python3` を同梱（侵入後の PTY 安定化のため）。

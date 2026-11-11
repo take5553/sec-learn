@@ -1,18 +1,43 @@
 # box1: 意図的に脆弱な古典 Web（Apache + PHP）。
-# 攻撃チェーン: gobuster で /admin-login 発見 → hydra でブルートフォース →
+# 攻撃チェーン: gobuster で /admin_login 発見 → hydra でブルートフォース →
 #   ログイン後のアップロード機能 → /admin/uploads に shell.php を設置 →
-#   ブラウザで直接アクセスして実行 → 攻撃箱へリバースシェル。
+#   直接アクセスで www-data シェル（案A）→ ソースの旧パスワード使い回しで SSH 権限昇格 → root.txt。
 FROM php:8.2-apache
 
-# アップロードされた PHP がそのまま実行される（＝案A・直実行型）前提。
-# uploads ディレクトリの PHP 実行を無効化しない（教材のため）。
-# Options +Indexes による一覧露出や weak-cred ユーザーの seed は src/ 側で実装する。
+# シェル安定化(python pty)用の python3、権限昇格シナリオ用の SSH サーバ/sudo、
+# 侵入後の操作感のための procps(ps/top) を導入。
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      openssh-server \
+      python3 \
+      sudo \
+      procps \
+      iproute2 \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /run/sshd \
+    && ssh-keygen -A
+
+# 管理者ユーザー webadmin。SSH パスワードは inc/auth.php のコメントにある旧パスワードの“使い回し”。
+# sudo は全コマンド(NOPASSWD) → SSH ログイン＝実質制圧。
+RUN useradd -m -s /bin/bash webadmin \
+    && echo 'webadmin:SuperComplexedPassword1234!!!!' | chpasswd \
+    && usermod -aG sudo webadmin \
+    && printf 'webadmin ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/webadmin \
+    && chmod 440 /etc/sudoers.d/webadmin
+
+# パスワード認証を許可（デモ用。root の直接ログインは不可）
+RUN printf 'PasswordAuthentication yes\nPermitRootLogin no\n' > /etc/ssh/sshd_config.d/lab.conf
+
+# CTF 定番の root フラグ（固定値。root でのみ読める＝sudo で root を取ってから cat する）
+RUN printf 'a7f3c9e1b84d0526fa91c7e4d3b60a2f\n' > /root/root.txt \
+    && chmod 600 /root/root.txt
+
 COPY src/ /var/www/html/
+COPY apache-lab.conf /etc/apache2/conf-enabled/lab.conf
+COPY lab-entrypoint.sh /usr/local/bin/lab-entrypoint.sh
+RUN chmod +x /usr/local/bin/lab-entrypoint.sh \
+    && mkdir -p /var/www/html/admin/uploads \
+    && chown -R www-data:www-data /var/www/html/admin/uploads
 
-# TODO:
-#  - src/ に 1 枚ペラのトップ、/admin-login（弱い資格情報）、ログイン後のアップロード機能、
-#    /admin/uploads（Options +Indexes で一覧が見える）を実装する。
-#  - アップロード先に実行権限が残る構成にする（案A）。
-#  - weak-cred は .gitleaksignore で意図的許可であることを明示する。
-
-EXPOSE 80
+EXPOSE 80 22
+# sshd を起動してから apache を前面で走らせる
+CMD ["lab-entrypoint.sh"]

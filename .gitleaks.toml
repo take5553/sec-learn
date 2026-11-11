@@ -1,0 +1,15 @@
+# sec-learn gitleaks 設定。既定ルールを使いつつ、教材用の意図的な資格情報だけを除外する。
+title = "sec-learn gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "教材用の意図的な資格情報を許可。実シークレット（実鍵/実トークン/.env実体）は許可しない。"
+paths = [
+  '''boxes/box1-classic-web/.*''',
+]
+regexes = [
+  '''SuperComplexedPassword1234!!!!''',
+  '''felicidad''',
+]

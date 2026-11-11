@@ -1,30 +1,32 @@
-# secrets / env
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-id_rsa*
-id_ed25519*
-secrets/
-
-# attack output / loot
-loot/
-*.ngrok.log
-
-# os / editor
-.DS_Store
-Thumbs.db
-*.swp
-
-# python
-__pycache__/
-*.pyc
-.venv/
-
-# node (box3 / 作業用)
-node_modules/
-
-# logs / temp
-*.log
-tmp-scripts/
+ attack output / loot# secrets / env
+ attack output / loot.env
+ attack output / loot.env.*
+ attack output / loot!.env.example
+ attack output / loot*.pem
+ attack output / loot*.key
+ attack output / lootid_rsa*
+ attack output / lootid_ed25519*
+ attack output / lootsecrets/
+ attack output / loot
+ attack output / loot# attack output / loot
+ attack output / lootloot/
+# 手動テスト用に置いた一時ペイロード（管理外）
+/shell.php
+ attack output / loot*.ngrok.log
+ attack output / loot
+ attack output / loot# os / editor
+ attack output / loot.DS_Store
+ attack output / lootThumbs.db
+ attack output / loot*.swp
+ attack output / loot
+ attack output / loot# python
+ attack output / loot__pycache__/
+ attack output / loot*.pyc
+ attack output / loot.venv/
+ attack output / loot
+ attack output / loot# node (box3 / 作業用)
+ attack output / lootnode_modules/
+ attack output / loot
+ attack output / loot# logs / temp
+ attack output / loot*.log
+ attack output / loottmp-scripts/
