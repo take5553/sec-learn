@@ -5,16 +5,27 @@ $msg = $_GET['msg'] ?? '';
 ?>
 <!doctype html>
 <html lang="ja">
-  <head><meta charset="utf-8"><title>Admin</title></head>
-  <body>
-    <h1>Admin Dashboard</h1>
-    <p>Logged in as <?= htmlspecialchars($_SESSION['user'] ?? '') ?></p>
-    <?php if ($msg): ?><p style="color:green"><?= htmlspecialchars($msg) ?></p><?php endif; ?>
-    <h2>ファイルアップロード</h2>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理コンソール — Acme Corp</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="topbar"><div class="container">
+  <div class="brand">ACME<span>Corp</span> 管理コンソール</div>
+  <div><?= htmlspecialchars($_SESSION['user'] ?? '') ?> さん</div>
+</div></header>
+<div class="container" style="padding:36px 20px">
+  <?php if ($msg): ?><div class="notice"><?= htmlspecialchars($msg) ?></div><?php endif; ?>
+  <div class="panel panel-wide">
+    <h1>資料アップロード</h1>
+    <p class="sub">社内資料（PDF・画像など）をアップロードします。</p>
     <form method="post" action="/admin/upload.php" enctype="multipart/form-data">
-      <input type="file" name="file">
-      <button type="submit">Upload</button>
+      <div class="field"><label>ファイルを選択</label><input type="file" name="file"></div>
+      <button class="btn" type="submit">アップロード</button>
     </form>
-    <p>アップロード済み: <a href="/admin/uploads/">/admin/uploads/</a></p>
-  </body>
+  </div>
+</div>
+</body>
 </html>

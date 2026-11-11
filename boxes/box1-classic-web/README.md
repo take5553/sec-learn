@@ -4,24 +4,25 @@
 さらにソース中のパスワード使い回しで SSH 権限昇格まで繋がる構成。
 
 ## 攻撃チェーン（案A・LFI なし）
-1. `gobuster` でルート列挙 → `/admin_login` 発見（SecLists `common.txt` に実在）。
+1. `gobuster` でルート列挙 → 普通の企業サイトの裏に `/admin_login` 発見（SecLists `common.txt`）。
 2. `hydra` で `/admin_login/` をブルートフォース（`admin:felicidad`。rockyou-75 の約2000番目）。
-3. ログイン後のアップロード機能（`/admin/`）。
-4. `/admin/uploads/`（`Options +Indexes`・未認証閲覧可・PHP 実行可）。
+3. ログイン後のアップロード機能（`/admin/`）。**保存先は画面に出さない。**
+4. `/admin/` 配下を `gobuster` 再実行 → `/admin/uploads/`（`Options +Indexes`・未認証閲覧可・PHP 実行可）を特定。
 5. `php-reverse-shell.php` を上げ、ブラウザで直接アクセス → **www-data** リバースシェル。
 6. `python3` でシェル安定化（PTY 化）。
 7. `ls /home` で `webadmin` を発見、`inc/auth.php` のコメントに**旧パスワードの使い回し**。
-8. その値で `ssh webadmin@box1-web.local` → `webadmin` は**全 sudo(NOPASSWD)** → **制圧完了**。
+8. その値で `ssh webadmin@box1-web.local` → `webadmin` は**全 sudo(NOPASSWD)** → root。
+9. `cat /root/root.txt` で**フラグ回収**（CTF 定番。固定ハッシュ値）。
 
-詳細手順は `docs/handson/01-box1-gobuster-hydra-upload.md`。辞書は必要分を curl で取得。
 
 ## 構成
-- `src/index.php` — トップ（1 枚ペラ）
+- `src/index.php` — トップ（それっぽい企業サイト。admin への導線は出さない）
 - `src/admin_login/index.php` — ログイン（hydra 対象、失敗時 `Invalid credentials`）
 - `src/admin/index.php` — ダッシュボード＋アップロード（認証必須）
 - `src/admin/upload.php` — アップロード処理（**未検証・元ファイル名保存**）
 - `src/admin/uploads/` — 保存先（**未認証閲覧可・一覧露出・PHP 実行可**）
 - `src/inc/auth.php` — 認証と弱資格情報。**旧パスワードのコメント**が SSH 足がかり
+- `src/assets/style.css` — 共有スタイル（それっぽい見た目用）
 - `apache-lab.conf` — uploads の `Options +Indexes`
 - `lab-entrypoint.sh` — sshd 起動 → apache 前面起動
 

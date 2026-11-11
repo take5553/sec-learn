@@ -1,7 +1,7 @@
 # box1: 意図的に脆弱な古典 Web（Apache + PHP）。
 # 攻撃チェーン: gobuster で /admin_login 発見 → hydra でブルートフォース →
 #   ログイン後のアップロード機能 → /admin/uploads に shell.php を設置 →
-#   直接アクセスで www-data シェル（案A）→ ソースの旧パスワード使い回しで SSH 権限昇格。
+#   直接アクセスで www-data シェル（案A）→ ソースの旧パスワード使い回しで SSH 権限昇格 → root.txt。
 FROM php:8.2-apache
 
 # シェル安定化(python pty)用の python3、権限昇格シナリオ用の SSH サーバ/sudo、
@@ -26,6 +26,10 @@ RUN useradd -m -s /bin/bash webadmin \
 
 # パスワード認証を許可（デモ用。root の直接ログインは不可）
 RUN printf 'PasswordAuthentication yes\nPermitRootLogin no\n' > /etc/ssh/sshd_config.d/lab.conf
+
+# CTF 定番の root フラグ（固定値。root でのみ読める＝sudo で root を取ってから cat する）
+RUN printf 'a7f3c9e1b84d0526fa91c7e4d3b60a2f\n' > /root/root.txt \
+    && chmod 600 /root/root.txt
 
 COPY src/ /var/www/html/
 COPY apache-lab.conf /etc/apache2/conf-enabled/lab.conf
