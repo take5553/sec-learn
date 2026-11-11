@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
     $name = basename($_FILES['file']['name']);
     $dest = $dir . '/' . $name;
     if (move_uploaded_file($_FILES['file']['tmp_name'], $dest)) {
-        header('Location: /admin/?msg=' . urlencode("「$name」をアップロードしました。"));
+        header('Location: /admin/?msg=' . urlencode('「' . $name . '」をアップロードしました。'));
         exit;
     }
     header('Location: /admin/?msg=' . urlencode('アップロードに失敗しました。'));
