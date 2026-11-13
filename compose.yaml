@@ -41,8 +41,24 @@ services:
       - "8080:80"   # ブラウザから http://localhost:8080
 
   # ── box2: Log4Shell (CVE-2021-44228) ────────────────────
-  # TODO(box2): vulhub の CVE-2021-44228 を boxes/box2-log4shell/ へ vendoring 後、service を定義し、
-  #   networks.labnet.aliases に box2-log4shell.local を付与して labnet に接続する。
+  # vulhub の CVE-2021-44228（Apache Solr 8.11.0 / Log4j 2.14.1）を vendoring。
+  #   出典/ライセンス: boxes/box2-log4shell/{docker-compose.yml,README.md}（vulhub, MIT）。
+  #   イメージはプレビルド（vulhub/solr:8.11.0）を参照 → 初回 `make up` で Docker Hub から取得する。
+  #   公開は 8983 のみ（Solr 管理 UI の閲覧用）。上流が公開する 5005(JVM リモートデバッグ/JDWP)は
+  #   ハンズオンに不要なので公開しない（最小ポート方針）。攻撃箱→対象は box2-log4shell.local:8983。
+  box2-log4shell:
+    image: vulhub/solr:8.11.0
+    # vulhub/solr は amd64 のみ配布。Apple Silicon 等 arm64 ホストではエミュレーション実行になる
+    # （platform 明示で warning も消える。起動はやや遅いことがあるが動作する）。
+    platform: linux/amd64
+    container_name: lab-box2-log4shell
+    hostname: box2-log4shell
+    networks:
+      labnet:
+        aliases:
+          - box2-log4shell.local
+    ports:
+      - "8983:8983"   # ブラウザから http://localhost:8983（Solr 管理 UI）
 
   # ── box3: React2Shell (CVE-2025-55182 / Next.js 15.5.6) ──
   # TODO(box3): vulhub の react/CVE-2025-55182 を boxes/box3-react2shell/ へ vendoring 後、service を定義し、

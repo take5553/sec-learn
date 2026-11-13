@@ -30,3 +30,16 @@ docker compose で「やられ箱 + 攻撃箱」を 1 ネットワークに立�
 - box1 に **SSH 権限昇格シナリオ**を追加：`webadmin`（SSH パスワードログイン・全 sudo NOPASSWD）、
   `inc/auth.php` のコメントに残した“旧パスワードの使い回し”を足がかりに root 奪取。
 - box1 に `python3` を同梱（侵入後の PTY 安定化のため）。
+
+## 追補（2026-11-13・box2 実装＋プレイテスト反映）
+- box2 は vulhub `log4j/CVE-2021-44228`（`vulhub/solr:8.11.0` / Log4j 2.14.1）を vendoring。
+  公開は **8983 のみ**（上流の 5005/JDWP は落とす＝最小ポート）。`vulhub/solr` は amd64 配布のため
+  Apple Silicon では `platform: linux/amd64` でエミュレーション実行。
+- 攻撃箱の JNDI サーバは **pimps/JNDI-Exploit-Kit v1.1**（当日 curl 取得・sha256 でピン留め・`*.jar` は
+  コミットしない）。攻撃箱に `default-jre-headless` を同梱（Kali の JRE で起動確認済み。フォールバックに
+  kit 公式 Docker/JDK8）。
+- 実機（Apple Silicon）で RCE 成立を確認。得られるシェルは **root**（このイメージの Solr は root 実行）。
+  box1「段階的に root」↔ box2「有名 CVE 一撃で即 root」の対比が成立。
+- プレイテストで判明した要点: ①ペイロードは **URL エンコード必須**（素のクエリだと `{}` が Jetty に
+  落とされ発火しない）、②対象は **JDK 1.8.0_102（<8u191, trustURLCodebase true）** でリモートクラス型が有効、
+  ③安定化は `script`（box2 に python3 なし）。

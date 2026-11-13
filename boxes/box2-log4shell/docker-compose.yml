@@ -1,0 +1,20 @@
+# ───────────────────────────────────────────────────────────────────────────
+# VENDORED（出典保持用の上流コピー・この勉強会では直接は使わない）
+#
+#   出典 : vulhub / log4j / CVE-2021-44228
+#          https://github.com/vulhub/vulhub/tree/master/log4j/CVE-2021-44228
+#   ライセンス: MIT License — Copyright (c) 2017-present phith0n, https://vulhub.org
+#          （vulhub リポジトリの LICENSE を参照。改変せず原文を残す）
+#
+# このファイルは「どの上流構成を取り込んだか」を示す証跡。実際にラボを動かす配線は
+# リポジトリ直下の compose.yaml にある box2-log4shell サービス（labnet 接続・エイリアス
+# box2-log4shell.local・公開は 8983 のみ）。上流は 5005(JVM リモートデバッグ/JDWP) も
+# 公開するが、ハンズオンに不要なので直下 compose では公開しない（最小ポート方針）。
+# ───────────────────────────────────────────────────────────────────────────
+version: '2'
+services:
+ solr:
+   image: vulhub/solr:8.11.0
+   ports:
+    - "8983:8983"
+    - "5005:5005"
