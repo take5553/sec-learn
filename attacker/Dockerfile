@@ -19,7 +19,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       openssh-client \
       sudo \
       less \
+      default-jre-headless \
     && rm -rf /var/lib/apt/lists/*
+# default-jre-headless: box2(Log4Shell) の JNDI サーバ(JNDI-Exploit-Kit.jar)を動かすため。
+#   jar 本体は巨大なのでイメージに焼かず、当日 ~/exploits/box2/fetch-jndi-kit.sh で取得する
+#   （辞書と同じ「必要分だけ取得」方針）。JRE で動かない場合は kit 公式 Docker(JDK8)を使う。
 
 # 既定ユーザー kali（パスワード kali、sudo は NOPASSWD）。プロンプトは kali@attacker。
 RUN useradd -m -s /bin/bash kali \

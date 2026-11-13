@@ -19,5 +19,7 @@ curl -fsSL -o ~/wl/rockyou-75.txt \
 
 ## メモ
 - box1: ブラウザで `http://localhost:8080`
-- 攻撃箱から各箱へは `box1-web.local` 等（.local エイリアス。短い `box1-web` も可）で到達
+- box2: ブラウザで `http://localhost:8983`（Solr 管理 UI。初回 `make up` で `vulhub/solr:8.11.0` を取得）
+- 攻撃箱から各箱へは `box1-web.local` / `box2-log4shell.local` 等（.local エイリアス。短い名前も可）で到達
 - リバースシェルは先に攻撃箱で `nc -lvnp 4444` を起動してから発火
+- box2 の JNDI サーバは当日 `~/exploits/box2/fetch-jndi-kit.sh` で取得（辞書と同じ「必要分だけ」方針）
