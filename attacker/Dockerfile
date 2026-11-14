@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       curl \
       ca-certificates \
       python3 \
+      python3-requests \
       iproute2 \
       iputils-ping \
       dnsutils \
@@ -21,6 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       less \
       default-jre-headless \
     && rm -rf /var/lib/apt/lists/*
+# python3-requests: box3(React2Shell) の PoC exploit.py が requests を使うため。
 # default-jre-headless: box2(Log4Shell) の JNDI サーバ(JNDI-Exploit-Kit.jar)を動かすため。
 #   jar 本体は巨大なのでイメージに焼かず、当日 ~/exploits/box2/fetch-jndi-kit.sh で取得する
 #   （辞書と同じ「必要分だけ取得」方針）。JRE で動かない場合は kit 公式 Docker(JDK8)を使う。
@@ -32,7 +34,8 @@ RUN useradd -m -s /bin/bash kali \
     && printf 'kali ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/kali \
     && chmod 440 /etc/sudoers.d/kali
 
-# PoC を同梱。辞書(SecLists)は手順書どおり必要分だけ curl で取得する（docs/handson/01）。
+# box1/box2 の PoC を同梱。辞書(SecLists)と box3(React2Shell)の exploit.py は
+# 手順書どおり当日ネットから取得する（docs/handson/01, 03）＝react2shell/ は README のみ入る。
 COPY exploits/ /home/kali/exploits/
 RUN chown -R kali:kali /home/kali
 

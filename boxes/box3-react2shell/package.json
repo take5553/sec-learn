@@ -1,0 +1,16 @@
+{
+  "name": "box3-react2shell",
+  "version": "0.0.0",
+  "private": true,
+  "comment": "⚠️ 意図的に脆弱。next@15.5.6 は CVE-2025-55182 (React2Shell) 未修正ビルド。バージョンは厳密固定（^ を付けない）。上げると脆弱性が消え PoC が通らなくなる。",
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0 -p 3000",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 3000"
+  },
+  "dependencies": {
+    "next": "15.5.6",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  }
+}

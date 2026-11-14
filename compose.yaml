@@ -61,5 +61,17 @@ services:
       - "8983:8983"   # ブラウザから http://localhost:8983（Solr 管理 UI）
 
   # ── box3: React2Shell (CVE-2025-55182 / Next.js 15.5.6) ──
-  # TODO(box3): vulhub の react/CVE-2025-55182 を boxes/box3-react2shell/ へ vendoring 後、service を定義し、
-  #   aliases に box3-react2shell.local を付与（ports: "3000:3000" でブラウザ確認可）して labnet に接続する。
+  # 自作の最小 Next.js 15.5.6 アプリ（App Router / Server Action 1 個の「それっぽいログイン画面」）。
+  #   脆弱性は Next.js 内蔵 react-server-dom-webpack のデシリアライザ側（CVE-2025-55182）。
+  #   PoC は attacker/exploits/react2shell/exploit.py を box3-react2shell.local:3000 に対して流す。
+  #   公開は 3000 のみ（ブラウザ確認用）。⚠️ 意図的に脆弱・インターネット非公開。
+  box3-react2shell:
+    build: ./boxes/box3-react2shell
+    container_name: lab-box3-react2shell
+    hostname: box3-react2shell
+    networks:
+      labnet:
+        aliases:
+          - box3-react2shell.local
+    ports:
+      - "3000:3000"   # ブラウザから http://localhost:3000
