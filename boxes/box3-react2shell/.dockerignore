@@ -1,0 +1,6 @@
+# ビルドコンテキストから除外（コンテナ内で install / build するため）
+node_modules
+.next
+npm-debug.log
+.git
+.DS_Store

@@ -29,11 +29,11 @@
 ```bash
 make setup     # イメージをビルド/取得（初回。Kali 攻撃箱は時間がかかる）
 make up        # 全箱 + 攻撃箱を起動
-make attack    # 攻撃箱に入る（kali@attacker。gobuster/hydra/nc/tmux/ps 等 + PoC 同梱）
+make attack    # 攻撃箱に入る（kali@attacker。gobuster/hydra/nc/tmux/ps 等。box1/2 の PoC 同梱、box3 は当日取得）
 make down      # 停止・片付け
 ```
 
-- box1 はブラウザから `http://localhost:8080`
+- box1 はブラウザから `http://localhost:8080`／box2 は `http://localhost:8983`／box3 は `http://localhost:3000`
 - 攻撃箱から各箱へは `box1-web.local` など（.local エイリアス。短い `box1-web` も可）で到達
 - 辞書は SecLists を**必要分だけ curl**（`docs/handson/00` 参照。当日ネット前提）
 - リバースシェルの戻り先は攻撃箱（`attacker:4444`）。先に `nc -lvnp 4444` を起動してから発火
@@ -50,7 +50,7 @@ sec-learn/
 ├── boxes/
 │   ├── box1-classic-web/     # 自作 LAMP（web→www-data→SSHでroot）
 │   ├── box2-log4shell/       # vulhub CVE-2021-44228 を vendoring
-│   └── box3-react2shell/     # vulhub CVE-2025-55182 を vendoring
+│   └── box3-react2shell/     # 自作の最小 Next.js 15.5.6（意図的脆弱 / CVE-2025-55182）
 └── docs/
     ├── facilitator/          # 進行役向け
     └── handson/              # 参加者向け手順書
@@ -58,4 +58,5 @@ sec-learn/
 
 ## ステータス
 
-**box1 実装済み（SSH 権限昇格まで）。** box2 / box3 は vulhub の vendoring を予定。各 README / `TODO:` 参照。
+**box1 / box2 / box3 実装済み。** box1=自作 LAMP（SSH 権限昇格まで）、box2=vulhub CVE-2021-44228 を vendoring、
+box3=自作の最小 Next.js 15.5.6（CVE-2025-55182）。各 README / `docs/handson/` 参照。

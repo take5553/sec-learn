@@ -29,6 +29,7 @@ __pycache__/
 
 # node (box3 / 作業用)
 node_modules/
+.next/
 
 # logs / temp
 *.log
