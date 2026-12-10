@@ -43,13 +43,15 @@ services:
   # ── box2: Log4Shell (CVE-2021-44228) ────────────────────
   # vulhub の CVE-2021-44228（Apache Solr 8.11.0 / Log4j 2.14.1）を vendoring。
   #   出典/ライセンス: boxes/box2-log4shell/{docker-compose.yml,README.md}（vulhub, MIT）。
-  #   イメージはプレビルド（vulhub/solr:8.11.0）を参照 → 初回 `make up` で Docker Hub から取得する。
+  #   土台のプレビルド `vulhub/solr:8.11.0`（初回 build 時に Docker Hub から取得）に、ハンズオン用の薄い
+  #   追加（python3 で PTY 安定化 / root.txt フラグ）だけを被せるラッパを ./boxes/box2-log4shell で build。
+  #   脆弱性構成・root 実行・起動挙動はベースのまま不変（詳細は同ディレクトリの Dockerfile 冒頭）。
   #   公開は 8983 のみ（Solr 管理 UI の閲覧用）。上流が公開する 5005(JVM リモートデバッグ/JDWP)は
   #   ハンズオンに不要なので公開しない（最小ポート方針）。攻撃箱→対象は box2-log4shell.local:8983。
   box2-log4shell:
-    image: vulhub/solr:8.11.0
-    # vulhub/solr は amd64 のみ配布。Apple Silicon 等 arm64 ホストではエミュレーション実行になる
-    # （platform 明示で warning も消える。起動はやや遅いことがあるが動作する）。
+    build: ./boxes/box2-log4shell
+    # 土台 vulhub/solr は amd64 のみ配布。Apple Silicon 等 arm64 ホストでは build/実行とも
+    # エミュレーションになる（platform 明示で warning も消える。やや遅いことがあるが動作する）。
     platform: linux/amd64
     container_name: lab-box2-log4shell
     hostname: box2-log4shell

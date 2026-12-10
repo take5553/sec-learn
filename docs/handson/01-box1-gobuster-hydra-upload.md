@@ -75,6 +75,7 @@ ssh webadmin@box1-web.local      # パスワードは auth.php のコメント�
 sudo -i                          # → root。制圧完了
 cat /root/root.txt               # → フラグ（CTF 定番。固定ハッシュ）
 ```
+→ **フラグゲットで侵入完了。**
 
 ## 付録A. nc が固まった / 残った場合
 リバースシェルを `exit` した後に端末が固まることがある。別ターミナルで攻撃箱に入り、残った `nc` を止める。

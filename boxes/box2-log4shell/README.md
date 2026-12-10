@@ -6,7 +6,9 @@ Solr はただの題材で、本体の脆弱性は Log4j 側。入力が `${jndi
 - 出典: https://github.com/vulhub/vulhub/tree/master/log4j/CVE-2021-44228
 - ライセンス: MIT License — Copyright (c) 2017-present phith0n, https://vulhub.org
 - 上流構成の証跡: `docker-compose.yml`（この箱の原文コピー。**直接は使わない**）
-- 実際の配線: リポジトリ直下 `compose.yaml` の `box2-log4shell` サービス
+- 実際の配線: リポジトリ直下 `compose.yaml` の `box2-log4shell` サービス（`./boxes/box2-log4shell` を build）
+- ハンズオン用の薄い追加: `Dockerfile`（`vulhub/solr:8.11.0` を土台に **python3 と root.txt だけ**を被せる。
+  脆弱性構成・root 実行・起動挙動はベースのまま不変）
 
 ## 攻撃チェーン
 1. Solr 管理 API `/solr/admin/cores?action=...` にペイロードを入れると、`action` の値が Log4j でログ出力される。
@@ -23,7 +25,9 @@ Solr はただの題材で、本体の脆弱性は Log4j 側。入力が `${jndi
 `attacker/exploits/box2/`（`fetch-jndi-kit.sh` / `README.md`）。
 
 ## 構成・公開ポート
-- イメージ: プレビルドの `vulhub/solr:8.11.0` を参照（初回 `make up` で Docker Hub から取得）。
+- イメージ: `vulhub/solr:8.11.0` を土台にした薄いラッパを build（土台は初回 build 時に Docker Hub から取得）。
+  追加は **python3**（box1 で学んだ `python3 -c 'import pty; pty.spawn("/bin/bash")'` の PTY 安定化を box2 でも試す。
+  土台は Debian 8/jessie で既定 apt が消えているため archive.debian.org から導入）と、**/root/root.txt フラグ**のみ。
 - 公開: **8983 のみ**（ホスト `http://localhost:8983` で Solr 管理 UI）。
   上流が公開する **5005(JVM リモートデバッグ/JDWP) は公開しない**（ハンズオン不要＝最小ポート方針）。
 - ネットワーク: `labnet`。攻撃箱からは `box2-log4shell.local:8983`（短い `box2-log4shell` も可）。
@@ -39,4 +43,7 @@ Solr はただの題材で、本体の脆弱性は Log4j 側。入力が `${jndi
       JNDI-Exploit-Kit が起動、`ExecTemplateJDK8` 取得 → `nc` に **root シェル**）。
 - 確認できた要点: ①ペイロードは **URL エンコード必須**（素だと `{}` が落ちて未発火）、
   ②リンクは **JDK 1.8 / trustURLCodebase true** のものを使う、③kit の ref は起動毎に変わる、
-  ④安定化は `script`（python3 なし）。JRE フォールバック(公式 Docker)は未使用（Kali の JRE で動作）。
+  ④安定化は box1 と同じ `python3`（import pty）が使える（`script` 版も代替として可）。
+  JRE フォールバック(公式 Docker)は未使用（Kali の JRE で動作）。
+- ⚠️ python3 と root.txt を追加したのはこの通し確認の **後**（上流 jessie の apt を archive 経由で導入）。
+  再度 `make up`（build）して 5〜6（安定化 → `cat /root/root.txt`）まで要通し確認。
