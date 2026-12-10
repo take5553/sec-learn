@@ -25,6 +25,9 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/next.config.js ./next.config.js
+# CTF 定番の root フラグ（固定値。Node を root 実行＝未認証 RCE で取った root シェルで cat する。box1/box2 と統一）。
+RUN printf '160544f0c28815f1830b456ac40366f6\n' > /root/root.txt \
+    && chmod 600 /root/root.txt
 EXPOSE 3000
 # 0.0.0.0:3000 で待受（start スクリプトで指定）。攻撃箱から box3-react2shell.local:3000 で到達。
 CMD ["npm", "run", "start"]

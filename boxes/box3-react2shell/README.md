@@ -22,7 +22,7 @@ Next.js は Server Action のリクエストボディを **React Flight 形式**
 ## 構成
 ```
 boxes/box3-react2shell/
-├── Dockerfile          # node:20 で next@15.5.6 を厳密固定ビルド → next start (0.0.0.0:3000)
+├── Dockerfile          # node:20 で next@15.5.6 を厳密固定ビルド → next start (0.0.0.0:3000)。root.txt フラグ同梱
 ├── package.json        # next/react/react-dom を厳密固定（^ を付けない。上げると脆弱性が消える）
 ├── next.config.js      # 最小（特別な「穴」は不要）
 └── app/
@@ -36,6 +36,7 @@ boxes/box3-react2shell/
 1. 細工した multipart POST を `/` へ送る（ヘッダ `Next-Action: x`、未認証）。
 2. React Flight のデシリアライズでプロトタイプチェーン汚染 → `Function` 経由で RCE。
 3. まず `id` で確認（結果はヘッダ `x-action-redirect` の `/login?a=...` に返る）→ リバースシェルに差し替え。
+   Node は root 実行なので返るシェルも root → `cat /root/root.txt` で**フラグゲットして侵入完了**（box1/box2 と統一）。
 4. PoC は [`attacker/exploits/react2shell/`](../../attacker/exploits/react2shell/) を使う。
    手順は [`docs/handson/03-box3-react2shell.md`](../../docs/handson/03-box3-react2shell.md)。
 

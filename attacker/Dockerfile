@@ -17,6 +17,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       dnsutils \
       procps \
       tmux \
+      vim \
+      nano \
       openssh-client \
       sudo \
       less \
@@ -33,6 +35,9 @@ RUN useradd -m -s /bin/bash kali \
     && usermod -aG sudo kali \
     && printf 'kali ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/kali \
     && chmod 440 /etc/sudoers.d/kali
+
+# tmux をマウス操作可能に（ペイン切替・スクロール・リサイズをマウスで。3ペイン運用の box2 で特に便利）。
+RUN printf 'set -g mouse on\n' > /home/kali/.tmux.conf
 
 # box1/box2 の PoC を同梱。辞書(SecLists)と box3(React2Shell)の exploit.py は
 # 手順書どおり当日ネットから取得する（docs/handson/01, 03）＝react2shell/ は README のみ入る。
