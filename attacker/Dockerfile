@@ -42,6 +42,12 @@ RUN printf 'set -g mouse on\n' > /home/kali/.tmux.conf
 # box1/box2 の PoC を同梱。辞書(SecLists)と box3(React2Shell)の exploit.py は
 # 手順書どおり当日ネットから取得する（docs/handson/01, 03）＝react2shell/ は README のみ入る。
 COPY exploits/ /home/kali/exploits/
+RUN mkdir /home/kali/wl \
+    && curl -fSsL -o /home/kali/wl/common.txt https://github.com/danielmiessler/SecLists/raw/master/Discovery/Web-Content/common.txt \
+    && curl -fSsL -o /home/kali/wl/rockyou-75.txt https://github.com/danielmiessler/SecLists/raw/master/Passwords/Leaked-Databases/rockyou-75.txt \
+    && curl -fSsL -o /home/kali/exploits/box2/JNDI-Exploit-Kit.jar https://github.com/pimps/JNDI-Exploit-Kit/releases/download/v1.1/JNDI-Exploit-Kit.jar \
+    && curl -fSsL -o /home/kali/exploits/react2shell/exploit.py https://github.com/surajhacx/react2shellpoc/raw/main/exploit.py
+
 RUN chown -R kali:kali /home/kali
 
 USER kali
