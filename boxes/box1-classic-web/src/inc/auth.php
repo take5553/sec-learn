@@ -15,7 +15,7 @@ function require_auth(): void {
         session_start();
     }
     if (empty($_SESSION['auth'])) {
-        header('Location: /admin_login/');
+        header('Location: /backoffice/');
         exit;
     }
 }

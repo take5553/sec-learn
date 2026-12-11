@@ -13,5 +13,5 @@ curl -fsSL -o ~/wl/rockyou-75.txt \
   https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Leaked-Databases/rockyou-75.txt
 ```
 
-- box1 のログインパス `admin_login` は `common.txt` に実在。
+- box1 の管理画面パス `backoffice` とデコイ `blog` / `news` / `careers` は `common.txt` に実在（gobuster で全部出る）。
 - box1 の正解 `felicidad` は `rockyou-75.txt` の約2000番目に実在（当たるまで少し時間がかかり“攻撃してる感”が出る）。
