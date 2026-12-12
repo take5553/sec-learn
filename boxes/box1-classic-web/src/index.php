@@ -1,4 +1,4 @@
-<?php /* box1: それっぽい企業サイト。admin への導線はページ上に出さない（gobuster で探させる）。 */ ?>
+<?php /* box1: それっぽい企業サイト。管理画面(/backoffice)への導線はページ上に出さない（gobuster で探させる）。 */ ?>
 <!doctype html>
 <html lang="ja">
 <head>
